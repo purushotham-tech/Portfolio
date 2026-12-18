@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Github, Linkedin, Mail, MapPin, Menu, Code2, Layers3, BrainCircuit, Cloud, Terminal, X, Download } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ChangeEvent } from 'react'
 
 const skills = [
   { title: 'Frontend', icon: Code2, items: ['React.js', 'TypeScript', 'JavaScript', 'HTML5', 'CSS3', 'Material UI'] },
@@ -45,9 +45,98 @@ const experience = [
   },
 ]
 
+async function downloadResume() {
+  const { jsPDF } = await import('jspdf')
+  const document = new jsPDF({ unit: 'mm', format: 'a4' })
+  const pageWidth = document.internal.pageSize.getWidth()
+  const pageHeight = document.internal.pageSize.getHeight()
+  const margin = 18
+  const contentWidth = pageWidth - margin * 2
+  let y = 20
+
+  const addText = (text: string, size: number, color: [number, number, number], bold = false, gap = 2) => {
+    document.setFont('helvetica', bold ? 'bold' : 'normal')
+    document.setFontSize(size)
+    document.setTextColor(...color)
+    const lines = document.splitTextToSize(text, contentWidth) as string[]
+    const lineHeight = size * 0.42
+    const height = lines.length * lineHeight
+    if (y + height > pageHeight - margin) {
+      document.addPage()
+      y = margin
+    }
+    document.text(lines, margin, y)
+    y += height + gap
+  }
+
+  const addSection = (title: string) => {
+    y += 3
+    addText(title.toUpperCase(), 10, [5, 150, 105], true, 1)
+    document.setDrawColor(210, 220, 228)
+    document.line(margin, y, pageWidth - margin, y)
+    y += 4
+  }
+
+  addText('Ganta Purushotham', 23, [17, 26, 43], true, 1)
+  addText('FULL STACK DEVELOPER  |  REACT + PYTHON', 10, [5, 150, 105], true, 2)
+  addText('India', 9, [90, 103, 120], false, 5)
+
+  addSection('Professional Summary')
+  addText(
+    "Software developer focused on building responsive frontend experiences and reliable backend services. Experienced with React, TypeScript and Python, with a growing focus on AI-powered applications.",
+    9,
+    [55, 65, 81],
+    false,
+  )
+
+  addSection('Technical Skills')
+  skills.forEach(({ title, items }) => addText(`${title}: ${items.join(', ')}`, 9, [55, 65, 81], false, 1.5))
+
+  addSection('Experience')
+  experience.forEach((job) => {
+    addText(`${job.role} | ${job.company} | ${job.period}`, 10, [17, 26, 43], true, 1)
+    addText(job.detail, 9, [55, 65, 81], false, 1)
+    job.points.forEach((point) => addText(`- ${point}`, 9, [55, 65, 81], false, 1))
+    y += 3
+  })
+
+  addSection('Selected Projects')
+  projects.forEach((project) => {
+    addText(`${project.name} | ${project.type}`, 10, [17, 26, 43], true, 1)
+    addText(project.description, 9, [55, 65, 81], false, 1)
+    addText(`Technologies: ${project.tags.join(', ')}`, 8, [90, 103, 120], false, 3)
+  })
+
+  document.save('Ganta-Purushotham-Resume.pdf')
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [brandImage, setBrandImage] = useState(() => localStorage.getItem('brand-image') ?? '')
   const closeMenu = () => setMenuOpen(false)
+
+  const updateBrandImage = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      event.target.value = ''
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      const imageData = String(reader.result)
+      setBrandImage(imageData)
+      localStorage.setItem('brand-image', imageData)
+    }
+    reader.readAsDataURL(file)
+  }
 
   return (
     <div className="min-h-screen bg-[#090d18] text-slate-100 selection:bg-emerald-300 selection:text-slate-950">
@@ -59,10 +148,17 @@ function App() {
 
       <header className="site-header">
         <nav className="nav-shell">
-          <a href="#home" className="brand" onClick={closeMenu}><span className="brand-mark">PG</span><span>Purushotham<span className="text-emerald-300">.</span></span></a>
+          <div className="brand">
+            <label className="brand-mark brand-image-upload" title={brandImage ? 'Change brand image' : 'Upload brand image'}>
+              {brandImage ? <img src={brandImage} alt="Brand" /> : <span>PG</span>}
+              <input type="file" accept="image/*" onChange={updateBrandImage} />
+            </label>
+            <a href="#home" onClick={closeMenu}>Ganta Purushotham<span className="text-emerald-300">.</span></a>
+          </div>
           <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={21}/> : <Menu size={21}/>}</button>
           <div className={`nav-links ${menuOpen ? 'nav-open' : ''}`}>
             {['About', 'Skills', 'Experience', 'Projects', 'Contact'].map((item) => <a key={item} href={`#${item.toLowerCase()}`} onClick={closeMenu}>{item}</a>)}
+            <button type="button" className="nav-cta nav-download" onClick={async () => { await downloadResume(); closeMenu() }}><Download size={15}/> Download Resume</button>
             <a className="nav-cta" href="#contact" onClick={closeMenu}>Let's talk <ArrowUpRight size={15}/></a>
           </div>
         </nav>
@@ -90,7 +186,7 @@ function App() {
               <div className="visual-top"><span className="mono">DEVELOPER_PROFILE.ts</span><span className="window-dots"><i/><i/><i/></span></div>
               <div className="code-window">
                 <div><span className="line-no">01</span><span className="code-purple">const</span> developer = {'{'}</div>
-                <div><span className="line-no">02</span>&nbsp; name: <span className="code-green">'Purushotham'</span>,</div>
+                <div><span className="line-no">02</span>&nbsp; name: <span className="code-green">'Ganta Purushotham'</span>,</div>
                 <div><span className="line-no">03</span>&nbsp; role: <span className="code-green">'Full Stack Developer'</span>,</div>
                 <div><span className="line-no">04</span>&nbsp; frontend: [<span className="code-green">'React'</span>, <span className="code-green">'TypeScript'</span>],</div>
                 <div><span className="line-no">05</span>&nbsp; backend: [<span className="code-green">'Python'</span>, <span className="code-green">'FastAPI'</span>],</div>
@@ -167,7 +263,7 @@ function App() {
         </section>
       </main>
 
-      <footer className="footer-shell"><a href="#home" className="brand"><span className="brand-mark">PG</span><span>Purushotham<span className="text-emerald-300">.</span></span></a><p>Designed & built with React + TypeScript.</p><span className="mono">© {new Date().getFullYear()} PURUSHOTHAM GANTA</span></footer>
+      <footer className="footer-shell"><a href="#home" className="brand"><span className="brand-mark">PG</span><span>Ganta Purushotham<span className="text-emerald-300">.</span></span></a><p>Designed & built with React + TypeScript.</p><span className="mono">© {new Date().getFullYear()} PURUSHOTHAM GANTA</span></footer>
     </div>
   )
 }

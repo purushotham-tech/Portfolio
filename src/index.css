@@ -10,10 +10,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nav-shell, .section-shell, .footer-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
 .nav-shell { height: 76px; display: flex; align-items: center; justify-content: space-between; }
 .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; font-size: 15px; letter-spacing: -.04em; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(110,231,183,.45); border-radius: 10px; color: #6ee7b7; font: 500 11px 'DM Mono', monospace; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; overflow: hidden; border: 1px solid rgba(110,231,183,.45); border-radius: 50%; color: #6ee7b7; font: 500 11px 'DM Mono', monospace; }
+.brand-image-upload { cursor: pointer; }
+.brand-image-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.brand-image-upload img { width: 100%; height: 100%; object-fit: cover; }
 .nav-links { display: flex; align-items: center; gap: 30px; color: #9ba7bb; font-size: 12px; font-weight: 700; }
 .nav-links a:hover, .social-links a:hover { color: #6ee7b7; }
 .nav-cta { display: inline-flex; align-items: center; gap: 6px; color: #e6fff4 !important; border: 1px solid rgba(110,231,183,.35); border-radius: 7px; padding: 10px 13px; }
+.nav-download { background: transparent; font: inherit; cursor: pointer; white-space: nowrap; }
 .mobile-menu { display: none; color: #e2e8f0; background: none; border: 0; }
 .hero { min-height: 690px; display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 50px; position: relative; padding-top: 60px; padding-bottom: 100px; }
 .hero-copy { position: relative; z-index: 2; }
